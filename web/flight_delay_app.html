@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight delay predictor</title>
+<meta name="claude:search" content="A flight delay risk calculator for US flights from the 10 busiest airports. You set the airline, airport, date, departure time, how late the incoming plane is and other details, and a boarding-pass style card shows the chance the flight arrives 15 or more minutes late. It runs a logistic regression model trained on official 2024 on-time data and lists what pushed the score up or down.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, clear and confident
+   IDEA a boarding pass: the prediction is printed on the pass like a gate status
+   PICTURE the pass itself, large, with the risk score as its big number and a stub listing what moved it
+   COLOUR sky blue ground band, white pass, ink; orange for late risk, green-teal for on time
+   TYPE Barlow Condensed for display (airport signage feel) + Barlow text
+   LAYOUT laptop: controls left, pass right (sticky); phone: title, pass, controls */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#0c1424);--sky:light-dark(#1f5fd6,#163f8f);--card:light-dark(#ffffff,#152036);--ink:light-dark(#121826,#eef2f8);--ink2:light-dark(#566074,#a7b2c4);--line:light-dark(#d9e0ec,#2a3852);--late:light-dark(#d9480f,#ff7a3d);--ok:light-dark(#0a8f6a,#2fd0a0);--mid:light-dark(#b7791f,#f0b44c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sky);color:#fff;padding:28px max(5vw,16px) 84px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+header p{margin:0;max-width:68ch;color:#dfe8fb}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;max-width:1240px;margin:-60px auto 40px;padding:0 max(5vw,16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+label{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+select,input[type=date],input[type=time],input[type=number]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--sky);height:32px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.val{float:right;font-weight:600;color:var(--ink);white-space:nowrap}
+.full{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);min-height:44px}
+.check input{width:20px;height:20px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{font:600 15px Barlow,sans-serif;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.passwrap{position:sticky;top:16px;align-self:start}
+.pass{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(10,30,80,.12);overflow:hidden}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:color-mix(in srgb,var(--sky) 12%,var(--card));border-bottom:1px solid var(--line);font-weight:600}
+.route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:18px 22px 6px}
+.code{font:700 clamp(40px,7vw,60px)/1 "Barlow Condensed",sans-serif}
+.small{font-size:13px;color:var(--ink2)}
+.plane{height:2px;background:repeating-linear-gradient(90deg,var(--ink2) 0 6px,transparent 6px 12px);position:relative}
+.plane::after{content:"";position:absolute;right:-2px;top:-7px;border:8px solid transparent;border-left:14px solid var(--ink2);border-right:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 22px 18px}
+.facts b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risk{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;padding:20px 22px;border-top:2px dashed var(--line)}
+.big{font:700 clamp(64px,11vw,96px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.stamp{display:inline-block;font:700 22px/1 "Barlow Condensed",sans-serif;padding:8px 12px;border:3px solid currentColor;border-radius:8px;transform:rotate(-3deg)}
+.meter{grid-column:1/-1;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--late));position:relative;margin-top:6px}
+.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .25s}
+.why{padding:16px 22px 20px;border-top:1px solid var(--line)}
+.why h3{font:600 18px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.bar{height:10px;position:relative}
+.bar span{position:absolute;top:0;height:10px;border-radius:3px}
+.bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.note{font-size:13px;color:var(--ink2);margin:14px 2px 0}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.passwrap{position:static;order:-1}}
+@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Will this flight arrive on time?</h1>
+  <p>Set up a flight and the model gives its risk of arriving 15+ minutes late. It is a logistic regression trained on official US flight records (2024, flights from the 10 busiest airports).</p>
+</header>
+<main>
+  <section class="panel" aria-label="Flight details">
+    <div class="presets">
+      <button type="button" data-p="calm">Calm morning</button>
+      <button type="button" data-p="knock">Late incoming plane</button>
+      <button type="button" data-p="storm">Bad week, evening</button>
+      <button type="button" data-p="reset">Reset</button>
+    </div>
+    <h2>The flight</h2>
+    <div class="grid">
+      <div><label for="airline">Airline</label><select id="airline"></select></div>
+      <div><label for="origin">From (airport)</label><select id="origin"></select></div>
+      <div><label for="date">Date</label><input id="date" type="date" min="2024-01-01" max="2024-12-31"></div>
+      <div><label for="time">Scheduled departure</label><input id="time" type="time"></div>
+    </div>
+    <h2 style="margin-top:22px">The plane coming in</h2>
+    <div class="grid">
+      <label class="check full"><input type="checkbox" id="first"> First flight of the day for this plane</label>
+      <div class="full inb"><label for="inb">How late is the incoming plane? <span class="val" id="inbV"></span></label><input id="inb" type="range" min="-30" max="300" step="5"></div>
+      <div class="full inb"><label for="turn">Planned turnaround time <span class="val" id="turnV"></span></label><input id="turn" type="range" min="20" max="300" step="5"></div>
+    </div>
+    <h2 style="margin-top:22px">Recent performance</h2>
+    <div class="grid">
+      <div class="full"><label for="orate">Departure airport, last 7 days late <span class="val" id="orateV"></span></label><input id="orate" type="range" min="5" max="60" step="1"></div>
+      <div class="full"><label for="arate">Airline, last 7 days late <span class="val" id="arateV"></span></label><input id="arate" type="range" min="5" max="50" step="1"></div>
+    </div>
+    <div id="wx"></div>
+    <details>
+      <summary>More details (busyness, distance)</summary>
+      <div class="grid" style="margin-top:12px">
+        <div class="full"><label for="deps">Departures at the airport in that hour <span class="val" id="depsV"></span></label><input id="deps" type="range" min="5" max="90" step="1"></div>
+        <div class="full"><label for="arrs">Arrivals at the destination in that hour <span class="val" id="arrsV"></span></label><input id="arrs" type="range" min="1" max="90" step="1"></div>
+        <div class="full"><label for="dist">Distance <span class="val" id="distV"></span></label><input id="dist" type="range" min="100" max="2800" step="50"></div>
+      </div>
+    </details>
+  </section>
+  <div class="passwrap">
+    <article class="pass" aria-live="polite">
+      <div class="ptop"><span id="pAir"></span><span class="small">Boarding pass · risk check</span></div>
+      <div class="route"><div><div class="code" id="pFrom"></div><div class="small">Departure</div></div><div class="plane"></div><div style="text-align:right"><div class="code" id="pTime"></div><div class="small">Scheduled departure</div></div></div>
+      <div class="facts"><div><span class="small">Date</span><b id="pDate"></b></div><div><span class="small">Part of day</span><b id="pTod"></b></div><div><span class="small">Incoming plane</span><b id="pInb"></b></div><div><span class="small">Turnaround</span><b id="pTurn"></b></div></div>
+      <div class="risk">
+        <div class="big" id="pScore"></div>
+        <div><div class="stamp" id="pStamp"></div><div class="small" id="pCal" style="margin-top:10px"></div></div>
+        <div class="meter"><i id="pNeedle"></i></div>
+      </div>
+      <div class="why"><h3>What moved the score</h3><div id="pWhy"></div>
+        <p class="small" style="margin:8px 0 0">Bars to the right push towards late; to the left, towards on time. Compared with a typical flight: <span id="pRef"></span>.</p></div>
+    </article>
+    <p class="note" id="foot"></p>
+  </div>
+</main>
+<script>
+{
+const M = {"intercept": -0.8268808816851841, "threshold": 0.5800000000000003, "numeric": [{"name": "inbound_arr_delay_min", "mean": 4.169828191863065, "sd": 38.65481168475408, "coef": 1.0950701473351603, "fill": 0.0, "cap": [-60, 300]}, {"name": "origin_late_rate_prev7d", "mean": 0.256021611902205, "sd": 0.1032549830932082, "coef": 0.011248207069436718, "fill": 0.256021611902205, "cap": null}, {"name": "airline_late_rate_prev7d", "mean": 0.24924664922770143, "sd": 0.09168784243821008, "coef": 0.09980279091033911, "fill": 0.24924664922770148, "cap": null}, {"name": "origin_deps_same_hour", "mean": 41.63969967284778, "sd": 18.287523535967168, "coef": 0.13315242538657757, "fill": 41.63969967284778, "cap": null}, {"name": "dest_arrs_same_hour", "mean": 14.939317167330197, "sd": 15.33118618320767, "coef": 0.04580964265403596, "fill": 14.939317167330197, "cap": null}, {"name": "distance_miles", "mean": 850.7409039620192, "sd": 566.3990924287473, "coef": 0.1019923497035952, "fill": 850.7409039620192, "cap": null}, {"name": "temp_f", "mean": 44.944703469516654, "sd": 15.484348695801947, "coef": -0.19688815805625604, "fill": 46.0, "cap": null}, {"name": "wind_knots", "mean": 7.670940225529229, "sd": 4.803622347472015, "coef": 0.17679552667247903, "fill": 7.0, "cap": [0, 40]}, {"name": "visibility_miles", "mean": 9.053121855329174, "sd": 2.4408929053444437, "coef": -0.27264286577732555, "fill": 10.0, "cap": null}, {"name": "precip_inches", "mean": 0.00413506915614599, "sd": 0.025882969835168548, "coef": 0.10299665963618339, "fill": 0.0, "cap": [0, 0.5]}], "binary": [{"name": "is_holiday", "coef": 0.21447662991794658}, {"name": "is_freezing", "coef": 0.23558263869552867}], "categorical": [{"name": "airline_code", "reference": "AA", "levels": {"9E": -0.15227632332276336, "AA": 0.0, "AS": -0.15674494803543024, "B6": -0.12947356064549534, "DL": -0.24477704387625582, "F9": -0.06074755887832262, "G4": -0.3459362477085518, "HA": 0.5446258425545565, "MQ": -0.36262703269922436, "NK": -0.06927573294472575, "OH": -0.25379459224322654, "OO": -0.2875834094103435, "UA": -0.39481201225936147, "WN": -0.08061439896839764, "YX": -0.5432277967395926}}, {"name": "origin", "reference": "ATL", "levels": {"ATL": 0.0, "CLT": 0.17577497122365499, "DEN": 0.040072497702444865, "DFW": 0.09411999957484798, "LAS": 0.26378288964386376, "LAX": 0.2596468290575357, "LGA": -0.23688623427310793, "MCO": 0.5095334666918943, "ORD": 0.06747865199312399, "PHX": 0.22999646799419893}}, {"name": "time_of_day", "reference": "Morning (6-11)", "levels": {"Afternoon (12-16)": 0.5674312406280473, "Evening (17-20)": 0.6615199660866873, "Late (21-23)": 0.46968675359396717, "Morning (6-11)": 0.0, "Night (0-5)": -0.30216966451935606}}, {"name": "day_name", "reference": "Mon", "levels": {"Fri": 0.001845187156243011, "Mon": 0.0, "Sat": -0.01764476957380198, "Sun": 0.02000395006425494, "Thu": -0.23156377794894964, "Tue": 0.18013351403033195, "Wed": -0.2279657253271534}}, {"name": "turnaround_band", "reference": "61-90 min", "levels": {"46-60 min": 0.28567539697737376, "61-90 min": 0.0, "91-180 min": -0.24714651234519883, "first flight": 0.5038377095656675, "over 3 hours": 0.21752603982459937, "plane due after departure": 4.422444838370166, "up to 45 min": 0.8293735665988471}}], "base_late_rate": 0.24997445243042546, "calibration": [{"lo": 0.0, "hi": 0.1, "actual": 0.07740585774058577}, {"lo": 0.1, "hi": 0.2, "actual": 0.069}, {"lo": 0.2, "hi": 0.3, "actual": 0.09619147975312359}, {"lo": 0.3, "hi": 0.4, "actual": 0.13442887931034483}, {"lo": 0.4, "hi": 0.5, "actual": 0.19178558997563522}, {"lo": 0.5, "hi": 0.6, "actual": 0.2890127388535032}, {"lo": 0.6, "hi": 0.7, "actual": 0.41617770326906955}, {"lo": 0.7, "hi": 0.8, "actual": 0.6173913043478261}, {"lo": 0.8, "hi": 0.9, "actual": 0.7942754919499105}, {"lo": 0.9, "hi": 1.0, "actual": 0.8706225680933852}], "has_weather": true, "test_auc": 0.7949068737207858, "airline_names": {"NK": "Spirit Airlines", "AA": "American Airlines", "F9": "Frontier Airlines", "B6": "JetBlue Airways", "DL": "Delta Air Lines", "WN": "Southwest Airlines", "UA": "United Airlines", "AS": "Alaska Airlines", "YX": "Republic Airways", "9E": "Endeavor Air", "OO": "SkyWest Airlines", "OH": "PSA Airlines", "MQ": "Envoy Air", "HA": "Hawaiian Airlines", "G4": "Allegiant Air"}, "defaults": {"inbound_arr_delay_min": 0.0, "origin_late_rate_prev7d": 0.2377169755810532, "airline_late_rate_prev7d": 0.24924664922770148, "origin_deps_same_hour": 38.0, "dest_arrs_same_hour": 10.0, "distance_miles": 733.0, "temp_f": 46.0, "wind_knots": 7.0, "visibility_miles": 10.0, "precip_inches": 0.0}, "typical_by_origin": {"ATL": {"origin_late_rate_prev7d": 0.212, "origin_deps_same_hour": 55.0}, "CLT": {"origin_late_rate_prev7d": 0.275, "origin_deps_same_hour": 47.0}, "DEN": {"origin_late_rate_prev7d": 0.205, "origin_deps_same_hour": 49.0}, "DFW": {"origin_late_rate_prev7d": 0.305, "origin_deps_same_hour": 52.0}, "LAS": {"origin_late_rate_prev7d": 0.224, "origin_deps_same_hour": 29.0}, "LAX": {"origin_late_rate_prev7d": 0.209, "origin_deps_same_hour": 27.0}, "LGA": {"origin_late_rate_prev7d": 0.209, "origin_deps_same_hour": 28.0}, "MCO": {"origin_late_rate_prev7d": 0.238, "origin_deps_same_hour": 29.0}, "ORD": {"origin_late_rate_prev7d": 0.312, "origin_deps_same_hour": 48.0}, "PHX": {"origin_late_rate_prev7d": 0.228, "origin_deps_same_hour": 31.0}}, "typical_by_airline": {"9E": 0.222, "AA": 0.283, "AS": 0.261, "B6": 0.329, "DL": 0.18, "F9": 0.263, "G4": 0.225, "HA": 0.252, "MQ": 0.291, "NK": 0.27, "OH": 0.265, "OO": 0.249, "UA": 0.202, "WN": 0.234, "YX": 0.143}};
+const $ = id => document.getElementById(id);
+const HOL = ["2024-01-01","2024-01-15","2024-02-19","2024-05-27","2024-06-19","2024-07-04","2024-09-02","2024-10-14","2024-11-11","2024-11-28","2024-12-25"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const cat = n => M.categorical.find(c => c.name === n);
+const num = n => M.numeric.find(c => c.name === n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LABEL = {inbound_arr_delay_min:"Incoming plane delay",origin_late_rate_prev7d:"Airport's recent week",airline_late_rate_prev7d:"Airline's recent week",origin_deps_same_hour:"Airport busyness",dest_arrs_same_hour:"Destination busyness",distance_miles:"Distance",temp_f:"Temperature",wind_knots:"Wind",visibility_miles:"Visibility",precip_inches:"Rain / snow",is_holiday:"Holiday",is_freezing:"Freezing",airline_code:"Airline",origin:"Airport",time_of_day:"Time of day",day_name:"Day of week",turnaround_band:"Turnaround"};
+
+$("airline").innerHTML = Object.keys(cat("airline_code").levels).sort((a,b)=>(M.airline_names[a]||a).localeCompare(M.airline_names[b]||b)).map(a => `<option value="${esc(a)}">${esc(M.airline_names[a]||a)} (${esc(a)})</option>`).join("");
+$("origin").innerHTML = Object.keys(cat("origin").levels).sort().map(a => `<option>${esc(a)}</option>`).join("");
+if (M.has_weather) $("wx").innerHTML = `<h2 style="margin-top:22px">Weather at departure</h2><div class="grid">
+  <div class="full"><label for="temp">Temperature <span class="val" id="tempV"></span></label><input id="temp" type="range" min="-10" max="105" step="1"></div>
+  <div class="full"><label for="wind">Wind <span class="val" id="windV"></span></label><input id="wind" type="range" min="0" max="40" step="1"></div>
+  <div class="full"><label for="vis">Visibility <span class="val" id="visV"></span></label><input id="vis" type="range" min="0" max="10" step="0.25"></div>
+  <div class="full"><label for="rain">Rain / snow in the last hour <span class="val" id="rainV"></span></label><input id="rain" type="range" min="0" max="0.5" step="0.01"></div></div>`;
+
+const BASE = {airline:"WN",origin:"ATL",date:"2024-03-14",time:"10:30",first:false,inb:0,turn:60,orate:Math.round(M.defaults.origin_late_rate_prev7d*100),arate:Math.round(M.defaults.airline_late_rate_prev7d*100),deps:Math.round(M.defaults.origin_deps_same_hour),arrs:Math.round(M.defaults.dest_arrs_same_hour),dist:Math.round(M.defaults.distance_miles/50)*50,temp:50,wind:8,vis:10,rain:0};
+const PRESETS = {calm:{time:"06:45",first:true,inb:0,orate:15,arate:17,airline:"DL",origin:"LAX",date:"2024-03-13",temp:62,wind:5,vis:10,rain:0},
+  knock:{time:"15:20",first:false,inb:75,turn:40,date:"2024-03-15"},
+  storm:{time:"18:40",first:false,inb:25,turn:45,orate:45,arate:38,origin:"ORD",airline:"AA",date:"2024-01-15",temp:5,wind:22,vis:1.5,rain:0.05},
+  reset:{}};
+const IDS = ["airline","origin","date","time","first","inb","turn","orate","arate","deps","arrs","dist","temp","wind","vis","rain"];
+function set(p){ const s = {...BASE, ...p}; for (const k of IDS){ const el=$(k); if(!el) continue; if(el.type==="checkbox") el.checked=!!s[k]; else el.value=s[k]; } run(); }
+
+function inputs(){
+  const [y,m,d] = $("date").value.split("-").map(Number);
+  const dt = new Date(y||2024,(m||1)-1,d||1);
+  const [hh] = ($("time").value||"10:30").split(":").map(Number);
+  const tod = hh<=5?"Night (0-5)":hh<=11?"Morning (6-11)":hh<=16?"Afternoon (12-16)":hh<=20?"Evening (17-20)":"Late (21-23)";
+  const first = $("first").checked, turn = +$("turn").value;
+  const band = first?"first flight":turn<=45?"up to 45 min":turn<=60?"46-60 min":turn<=90?"61-90 min":turn<=180?"91-180 min":"over 3 hours";
+  const x = {inbound_arr_delay_min:first?0:+$("inb").value, origin_late_rate_prev7d:$("orate").value/100, airline_late_rate_prev7d:$("arate").value/100,
+    origin_deps_same_hour:+$("deps").value, dest_arrs_same_hour:+$("arrs").value, distance_miles:+$("dist").value,
+    is_holiday:HOL.includes($("date").value)?1:0, airline_code:$("airline").value, origin:$("origin").value, time_of_day:tod,
+    day_name:DAYS[dt.getDay()], turnaround_band:band};
+  if (M.has_weather){ x.temp_f=+$("temp").value; x.wind_knots=+$("wind").value; x.visibility_miles=+$("vis").value; x.precip_inches=+$("rain").value; x.is_freezing=x.temp_f<=32?1:0; }
+  return {x, dt, hh, first};
+}
+
+function score(x){
+  let z = M.intercept; const parts = [];
+  for (const n of M.numeric){ let v = x[n.name]; if (n.cap) v = Math.min(Math.max(v,n.cap[0]),n.cap[1]); const t=(v-n.mean)/n.sd*n.coef; z+=t; parts.push([LABEL[n.name]||n.name,t]); }
+  for (const b of M.binary){ const t=(x[b.name]||0)*b.coef; z+=t; if (t) parts.push([LABEL[b.name]||b.name,t]); }
+  for (const c of M.categorical){ const t=c.levels[x[c.name]]??0; z+=t; parts.push([`${LABEL[c.name]}: ${x[c.name]}`,t]); }
+  return {p:1/(1+Math.exp(-z)), parts};
+}
+
+function run(){
+  const {x, dt, hh, first} = inputs();
+  document.querySelectorAll(".inb").forEach(e => e.style.opacity = first ? .4 : 1);
+  $("inb").disabled = $("turn").disabled = first;
+  const ib = +$("inb").value;
+  $("inbV").textContent = ib<=0 ? (ib<0?`${-ib} min early`:"on time") : `${ib} min late`;
+  $("turnV").textContent = `${$("turn").value} min`;
+  $("orateV").textContent = `${$("orate").value}%`; $("arateV").textContent = `${$("arate").value}%`;
+  $("depsV").textContent = $("deps").value; $("arrsV").textContent = $("arrs").value; $("distV").textContent = `${$("dist").value} miles`;
+  if (M.has_weather){ $("tempV").textContent=`${$("temp").value}°F`; $("windV").textContent=`${$("wind").value} knots`; $("visV").textContent=`${$("vis").value} miles`; $("rainV").textContent=`${(+$("rain").value).toFixed(2)} in`; }
+
+  const {p, parts} = score(x);
+  const pct = Math.round(p*100);
+  $("pAir").textContent = M.airline_names[x.airline_code] || x.airline_code;
+  $("pFrom").textContent = x.origin;
+  $("pDate").textContent = `${x.day_name} ${dt.getDate()} ${dt.toLocaleString("en",{month:"short"})}`;
+  $("pTime").textContent = $("time").value || "--:--"; $("pTod").textContent = x.time_of_day.split(" (")[0];
+  $("pInb").textContent = first ? "first flight" : $("inbV").textContent;
+  $("pTurn").textContent = first ? "n/a" : `${$("turn").value} min`;
+  $("pScore").textContent = pct;
+  const level = p >= M.threshold ? ["LIKELY LATE","var(--late)"] : p >= M.threshold-0.15 ? ["SOME RISK","var(--mid)"] : ["LIKELY ON TIME","var(--ok)"];
+  $("pStamp").textContent = level[0]; $("pStamp").style.color = level[1]; $("pScore").style.color = level[1];
+  $("pNeedle").style.left = `${pct}%`;
+  const cb = M.calibration.find(b => p >= b.lo && p <= b.hi);
+  $("pCal").textContent = `Risk score out of 100. In testing, flights scoring ${Math.floor(p*10)*10}-${Math.floor(p*10)*10+10} were actually late ${Math.round((cb?cb.actual:p)*100)}% of the time. Model flags "late" from ${Math.round(M.threshold*100)}.`;
+  const top = parts.filter(a => Math.abs(a[1]) > 0.02).sort((a,b) => Math.abs(b[1])-Math.abs(a[1])).slice(0,6);
+  const mx = Math.max(0.5, ...top.map(a => Math.abs(a[1])));
+  $("pWhy").innerHTML = top.length ? top.map(([n,t]) => { const w = Math.abs(t)/mx*50;
+    return `<div class="row"><span>${esc(n)}</span><span class="bar"><span style="${t>0?`left:50%;width:${w}%;background:var(--late)`:`right:50%;width:${w}%;background:var(--ok)`}"></span></span><span class="num">${t>0?"+":"−"}${Math.abs(t).toFixed(2)}</span></div>`; }).join("") : `<p class="small">Everything is close to a typical flight.</p>`;
+}
+$("pRef").textContent = M.categorical.map(c => `${LABEL[c.name]} ${c.name==="airline_code" ? (M.airline_names[c.reference]||c.reference) : c.reference}`).join(", ") + ", average numbers";
+$("foot").textContent = `Model accuracy check: ROC-AUC ${M.test_auc.toFixed(2)} on flights it never saw (0.5 = coin flip, 1 = perfect). Average late share in the data: ${Math.round(M.base_late_rate*100)}%. ${M.has_weather ? "Includes weather at the departure airport." : "Weather is not included in this version."} For learning only, not for travel decisions.`;
+for (const k of IDS){ const el=$(k); if (el) el.addEventListener("input", run); }
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => set(PRESETS[b.dataset.p])));
+set({});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+{
+ "intercept": -0.8268808816851841,
+ "threshold": 0.5800000000000003,
+ "numeric": [
+  {
+   "name": "inbound_arr_delay_min",
+   "mean": 4.169828191863065,
+   "sd": 38.65481168475408,
+   "coef": 1.0950701473351603,
+   "fill": 0.0,
+   "cap": [
+    -60,
+    300
+   ]
+  },
+  {
+   "name": "origin_late_rate_prev7d",
+   "mean": 0.256021611902205,
+   "sd": 0.1032549830932082,
+   "coef": 0.011248207069436718,
+   "fill": 0.256021611902205,
+   "cap": null
+  },
+  {
+   "name": "airline_late_rate_prev7d",
+   "mean": 0.24924664922770143,
+   "sd": 0.09168784243821008,
+   "coef": 0.09980279091033911,
+   "fill": 0.24924664922770148,
+   "cap": null
+  },
+  {
+   "name": "origin_deps_same_hour",
+   "mean": 41.63969967284778,
+   "sd": 18.287523535967168,
+   "coef": 0.13315242538657757,
+   "fill": 41.63969967284778,
+   "cap": null
+  },
+  {
+   "name": "dest_arrs_same_hour",
+   "mean": 14.939317167330197,
+   "sd": 15.33118618320767,
+   "coef": 0.04580964265403596,
+   "fill": 14.939317167330197,
+   "cap": null
+  },
+  {
+   "name": "distance_miles",
+   "mean": 850.7409039620192,
+   "sd": 566.3990924287473,
+   "coef": 0.1019923497035952,
+   "fill": 850.7409039620192,
+   "cap": null
+  },
+  {
+   "name": "temp_f",
+   "mean": 44.944703469516654,
+   "sd": 15.484348695801947,
+   "coef": -0.19688815805625604,
+   "fill": 46.0,
+   "cap": null
+  },
+  {
+   "name": "wind_knots",
+   "mean": 7.670940225529229,
+   "sd": 4.803622347472015,
+   "coef": 0.17679552667247903,
+   "fill": 7.0,
+   "cap": [
+    0,
+    40
+   ]
+  },
+  {
+   "name": "visibility_miles",
+   "mean": 9.053121855329174,
+   "sd": 2.4408929053444437,
+   "coef": -0.27264286577732555,
+   "fill": 10.0,
+   "cap": null
+  },
+  {
+   "name": "precip_inches",
+   "mean": 0.00413506915614599,
+   "sd": 0.025882969835168548,
+   "coef": 0.10299665963618339,
+   "fill": 0.0,
+   "cap": [
+    0,
+    0.5
+   ]
+  }
+ ],
+ "binary": [
+  {
+   "name": "is_holiday",
+   "coef": 0.21447662991794658
+  },
+  {
+   "name": "is_freezing",
+   "coef": 0.23558263869552867
+  }
+ ],
+ "categorical": [
+  {
+   "name": "airline_code",
+   "reference": "AA",
+   "levels": {
+    "9E": -0.15227632332276336,
+    "AA": 0.0,
+    "AS": -0.15674494803543024,
+    "B6": -0.12947356064549534,
+    "DL": -0.24477704387625582,
+    "F9": -0.06074755887832262,
+    "G4": -0.3459362477085518,
+    "HA": 0.5446258425545565,
+    "MQ": -0.36262703269922436,
+    "NK": -0.06927573294472575,
+    "OH": -0.25379459224322654,
+    "OO": -0.2875834094103435,
+    "UA": -0.39481201225936147,
+    "WN": -0.08061439896839764,
+    "YX": -0.5432277967395926
+   }
+  },
+  {
+   "name": "origin",
+   "reference": "ATL",
+   "levels": {
+    "ATL": 0.0,
+    "CLT": 0.17577497122365499,
+    "DEN": 0.040072497702444865,
+    "DFW": 0.09411999957484798,
+    "LAS": 0.26378288964386376,
+    "LAX": 0.2596468290575357,
+    "LGA": -0.23688623427310793,
+    "MCO": 0.5095334666918943,
+    "ORD": 0.06747865199312399,
+    "PHX": 0.22999646799419893
+   }
+  },
+  {
+   "name": "time_of_day",
+   "reference": "Morning (6-11)",
+   "levels": {
+    "Afternoon (12-16)": 0.5674312406280473,
+    "Evening (17-20)": 0.6615199660866873,
+    "Late (21-23)": 0.46968675359396717,
+    "Morning (6-11)": 0.0,
+    "Night (0-5)": -0.30216966451935606
+   }
+  },
+  {
+   "name": "day_name",
+   "reference": "Mon",
+   "levels": {
+    "Fri": 0.001845187156243011,
+    "Mon": 0.0,
+    "Sat": -0.01764476957380198,
+    "Sun": 0.02000395006425494,
+    "Thu": -0.23156377794894964,
+    "Tue": 0.18013351403033195,
+    "Wed": -0.2279657253271534
+   }
+  },
+  {
+   "name": "turnaround_band",
+   "reference": "61-90 min",
+   "levels": {
+    "46-60 min": 0.28567539697737376,
+    "61-90 min": 0.0,
+    "91-180 min": -0.24714651234519883,
+    "first flight": 0.5038377095656675,
+    "over 3 hours": 0.21752603982459937,
+    "plane due after departure": 4.422444838370166,
+    "up to 45 min": 0.8293735665988471
+   }
+  }
+ ],
+ "base_late_rate": 0.24997445243042546,
+ "calibration": [
+  {
+   "lo": 0.0,
+   "hi": 0.1,
+   "actual": 0.07740585774058577
+  },
+  {
+   "lo": 0.1,
+   "hi": 0.2,
+   "actual": 0.069
+  },
+  {
+   "lo": 0.2,
+   "hi": 0.3,
+   "actual": 0.09619147975312359
+  },
+  {
+   "lo": 0.3,
+   "hi": 0.4,
+   "actual": 0.13442887931034483
+  },
+  {
+   "lo": 0.4,
+   "hi": 0.5,
+   "actual": 0.19178558997563522
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.6,
+   "actual": 0.2890127388535032
+  },
+  {
+   "lo": 0.6,
+   "hi": 0.7,
+   "actual": 0.41617770326906955
+  },
+  {
+   "lo": 0.7,
+   "hi": 0.8,
+   "actual": 0.6173913043478261
+  },
+  {
+   "lo": 0.8,
+   "hi": 0.9,
+   "actual": 0.7942754919499105
+  },
+  {
+   "lo": 0.9,
+   "hi": 1.0,
+   "actual": 0.8706225680933852
+  }
+ ],
+ "has_weather": true,
+ "test_auc": 0.7949068737207858,
+ "airline_names": {
+  "NK": "Spirit Airlines",
+  "AA": "American Airlines",
+  "F9": "Frontier Airlines",
+  "B6": "JetBlue Airways",
+  "DL": "Delta Air Lines",
+  "WN": "Southwest Airlines",
+  "UA": "United Airlines",
+  "AS": "Alaska Airlines",
+  "YX": "Republic Airways",
+  "9E": "Endeavor Air",
+  "OO": "SkyWest Airlines",
+  "OH": "PSA Airlines",
+  "MQ": "Envoy Air",
+  "HA": "Hawaiian Airlines",
+  "G4": "Allegiant Air"
+ },
+ "defaults": {
+  "inbound_arr_delay_min": 0.0,
+  "origin_late_rate_prev7d": 0.2377169755810532,
+  "airline_late_rate_prev7d": 0.24924664922770148,
+  "origin_deps_same_hour": 38.0,
+  "dest_arrs_same_hour": 10.0,
+  "distance_miles": 733.0,
+  "temp_f": 46.0,
+  "wind_knots": 7.0,
+  "visibility_miles": 10.0,
+  "precip_inches": 0.0
+ },
+ "typical_by_origin": {
+  "ATL": {
+   "origin_late_rate_prev7d": 0.212,
+   "origin_deps_same_hour": 55.0
+  },
+  "CLT": {
+   "origin_late_rate_prev7d": 0.275,
+   "origin_deps_same_hour": 47.0
+  },
+  "DEN": {
+   "origin_late_rate_prev7d": 0.205,
+   "origin_deps_same_hour": 49.0
+  },
+  "DFW": {
+   "origin_late_rate_prev7d": 0.305,
+   "origin_deps_same_hour": 52.0
+  },
+  "LAS": {
+   "origin_late_rate_prev7d": 0.224,
+   "origin_deps_same_hour": 29.0
+  },
+  "LAX": {
+   "origin_late_rate_prev7d": 0.209,
+   "origin_deps_same_hour": 27.0
+  },
+  "LGA": {
+   "origin_late_rate_prev7d": 0.209,
+   "origin_deps_same_hour": 28.0
+  },
+  "MCO": {
+   "origin_late_rate_prev7d": 0.238,
+   "origin_deps_same_hour": 29.0
+  },
+  "ORD": {
+   "origin_late_rate_prev7d": 0.312,
+   "origin_deps_same_hour": 48.0
+  },
+  "PHX": {
+   "origin_late_rate_prev7d": 0.228,
+   "origin_deps_same_hour": 31.0
+  }
+ },
+ "typical_by_airline": {
+  "9E": 0.222,
+  "AA": 0.283,
+  "AS": 0.261,
+  "B6": 0.329,
+  "DL": 0.18,
+  "F9": 0.263,
+  "G4": 0.225,
+  "HA": 0.252,
+  "MQ": 0.291,
+  "NK": 0.27,
+  "OH": 0.265,
+  "OO": 0.249,
+  "UA": 0.202,
+  "WN": 0.234,
+  "YX": 0.143
+ }
+}

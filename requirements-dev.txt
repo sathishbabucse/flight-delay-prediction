@@ -1,0 +1,8 @@
+# for re-running the notebooks and scripts in src/ (the Streamlit app only needs requirements.txt)
+-r requirements.txt
+scikit-learn>=1.4
+matplotlib>=3.8
+openpyxl>=3.1
+nbformat>=5.9
+nbconvert>=7.0
+ipykernel>=6.0
