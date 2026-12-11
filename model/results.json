@@ -19,26 +19,26 @@
    "model": "Logistic regression, gate model",
    "threshold": 0.5,
    "accuracy": 0.766,
-   "precision": 0.526,
-   "recall": 0.653,
+   "precision": 0.525,
+   "recall": 0.656,
    "f1": 0.583,
    "roc_auc": 0.795
   },
   {
    "model": "Logistic regression, booking model",
    "threshold": 0.5,
-   "accuracy": 0.682,
-   "precision": 0.408,
-   "recall": 0.608,
-   "f1": 0.488,
-   "roc_auc": 0.711
+   "accuracy": 0.683,
+   "precision": 0.41,
+   "recall": 0.611,
+   "f1": 0.49,
+   "roc_auc": 0.713
   },
   {
    "model": "Logistic regression, gate model (tuned threshold)",
    "threshold": 0.58,
    "accuracy": 0.805,
-   "precision": 0.624,
-   "recall": 0.553,
+   "precision": 0.623,
+   "recall": 0.555,
    "f1": 0.587,
    "roc_auc": 0.795
   }
@@ -48,8 +48,8 @@
    "model": "Logistic regression (gate)",
    "threshold": 0.5,
    "accuracy": 0.766,
-   "precision": 0.526,
-   "recall": 0.653,
+   "precision": 0.525,
+   "recall": 0.656,
    "f1": 0.583,
    "roc_auc": 0.795
   },
@@ -66,329 +66,390 @@
    "model": "Gradient boosting",
    "threshold": 0.5,
    "accuracy": 0.809,
-   "precision": 0.604,
-   "recall": 0.682,
-   "f1": 0.641,
-   "roc_auc": 0.846
+   "precision": 0.605,
+   "recall": 0.685,
+   "f1": 0.642,
+   "roc_auc": 0.848
   }
  ],
  "odds": [
   {
    "feature": "airline_code: YX (vs AA)",
-   "odds_ratio": 0.5808702919327557,
+   "odds_ratio": 0.6334067245089932,
    "type": "category",
-   "meaning": "-42% odds of late"
+   "meaning": "-37% odds of late"
   },
   {
-   "feature": "airline_code: UA (vs AA)",
-   "odds_ratio": 0.6738066947418263,
-   "type": "category",
-   "meaning": "-33% odds of late"
-  },
-  {
-   "feature": "airline_code: MQ (vs AA)",
-   "odds_ratio": 0.6958459128793075,
-   "type": "category",
-   "meaning": "-30% odds of late"
-  },
-  {
-   "feature": "airline_code: G4 (vs AA)",
-   "odds_ratio": 0.7075575940866043,
+   "feature": "time_of_day: Night (0-5) (vs Morning (6-11))",
+   "odds_ratio": 0.709399681024649,
    "type": "category",
    "meaning": "-29% odds of late"
   },
   {
-   "feature": "time_of_day: Night (0-5) (vs Morning (6-11))",
-   "odds_ratio": 0.7392126360928198,
+   "feature": "airline_code: G4 (vs AA)",
+   "odds_ratio": 0.7148268943514574,
    "type": "category",
-   "meaning": "-26% odds of late"
+   "meaning": "-29% odds of late"
   },
   {
-   "feature": "airline_code: OO (vs AA)",
-   "odds_ratio": 0.7500740009315965,
+   "feature": "airline_code: MQ (vs AA)",
+   "odds_ratio": 0.7177524532683376,
    "type": "category",
-   "meaning": "-25% odds of late"
+   "meaning": "-28% odds of late"
   },
   {
-   "feature": "airline_code: OH (vs AA)",
-   "odds_ratio": 0.7758511515247312,
+   "feature": "airline_code: UA (vs AA)",
+   "odds_ratio": 0.7197718013896398,
    "type": "category",
-   "meaning": "-22% odds of late"
+   "meaning": "-28% odds of late"
+  },
+  {
+   "feature": "dest_group: LAX (vs Other)",
+   "odds_ratio": 0.7666017232061757,
+   "type": "category",
+   "meaning": "-23% odds of late"
   },
   {
    "feature": "turnaround_band: 91-180 min (vs 61-90 min)",
-   "odds_ratio": 0.7810262551599587,
-   "type": "category",
-   "meaning": "-22% odds of late"
-  },
-  {
-   "feature": "airline_code: DL (vs AA)",
-   "odds_ratio": 0.7828790664670968,
+   "odds_ratio": 0.7759382434810947,
    "type": "category",
    "meaning": "-22% odds of late"
   },
   {
    "feature": "origin: LGA (vs ATL)",
-   "odds_ratio": 0.7890810532910115,
+   "odds_ratio": 0.7801202409378066,
+   "type": "category",
+   "meaning": "-22% odds of late"
+  },
+  {
+   "feature": "day_name: Thu (vs Mon)",
+   "odds_ratio": 0.7890507035731742,
    "type": "category",
    "meaning": "-21% odds of late"
   },
   {
-   "feature": "day_name: Thu (vs Mon)",
-   "odds_ratio": 0.7932920993466676,
+   "feature": "dest_group: DEN (vs Other)",
+   "odds_ratio": 0.7890547295074225,
    "type": "category",
    "meaning": "-21% odds of late"
   },
   {
    "feature": "day_name: Wed (vs Mon)",
-   "odds_ratio": 0.796151547201635,
+   "odds_ratio": 0.794727183749056,
+   "type": "category",
+   "meaning": "-21% odds of late"
+  },
+  {
+   "feature": "airline_code: OO (vs AA)",
+   "odds_ratio": 0.7994732151324303,
    "type": "category",
    "meaning": "-20% odds of late"
   },
   {
-   "feature": "airline_code: AS (vs AA)",
-   "odds_ratio": 0.8549220805692684,
+   "feature": "airline_code: OH (vs AA)",
+   "odds_ratio": 0.8012282572603362,
+   "type": "category",
+   "meaning": "-20% odds of late"
+  },
+  {
+   "feature": "airline_code: DL (vs AA)",
+   "odds_ratio": 0.8282162499319684,
+   "type": "category",
+   "meaning": "-17% odds of late"
+  },
+  {
+   "feature": "dest_group: PHX (vs Other)",
+   "odds_ratio": 0.8462029576279846,
    "type": "category",
    "meaning": "-15% odds of late"
   },
   {
-   "feature": "airline_code: 9E (vs AA)",
-   "odds_ratio": 0.8587509550359981,
+   "feature": "dest_group: ATL (vs Other)",
+   "odds_ratio": 0.870222475544938,
    "type": "category",
-   "meaning": "-14% odds of late"
-  },
-  {
-   "feature": "airline_code: B6 (vs AA)",
-   "odds_ratio": 0.8785578166107421,
-   "type": "category",
-   "meaning": "-12% odds of late"
+   "meaning": "-13% odds of late"
   },
   {
    "feature": "per 10\u00b0F warmer",
-   "odds_ratio": 0.8805989197998519,
+   "odds_ratio": 0.8830752753138702,
    "type": "number",
    "meaning": "-12% odds of late"
   },
   {
    "feature": "per 1 mile more visibility",
-   "odds_ratio": 0.894314295963302,
+   "odds_ratio": 0.8946156429701232,
    "type": "number",
    "meaning": "-11% odds of late"
   },
   {
-   "feature": "airline_code: WN (vs AA)",
-   "odds_ratio": 0.9225493588518189,
+   "feature": "airline_code: AS (vs AA)",
+   "odds_ratio": 0.894872722828222,
    "type": "category",
-   "meaning": "-8% odds of late"
+   "meaning": "-11% odds of late"
   },
   {
-   "feature": "airline_code: NK (vs AA)",
-   "odds_ratio": 0.9330693666408391,
+   "feature": "dest_group: ORD (vs Other)",
+   "odds_ratio": 0.9055927834334659,
+   "type": "category",
+   "meaning": "-9% odds of late"
+  },
+  {
+   "feature": "airline_code: B6 (vs AA)",
+   "odds_ratio": 0.9255436952194321,
    "type": "category",
    "meaning": "-7% odds of late"
   },
   {
-   "feature": "airline_code: F9 (vs AA)",
-   "odds_ratio": 0.941060772230177,
+   "feature": "airline_code: 9E (vs AA)",
+   "odds_ratio": 0.9312269606728252,
    "type": "category",
-   "meaning": "-6% odds of late"
+   "meaning": "-7% odds of late"
+  },
+  {
+   "feature": "dest_group: LAS (vs Other)",
+   "odds_ratio": 0.9327526499515832,
+   "type": "category",
+   "meaning": "-7% odds of late"
+  },
+  {
+   "feature": "airline_code: NK (vs AA)",
+   "odds_ratio": 0.9688659676475398,
+   "type": "category",
+   "meaning": "-3% odds of late"
   },
   {
    "feature": "day_name: Sat (vs Mon)",
-   "odds_ratio": 0.982509987816549,
+   "odds_ratio": 0.9810220679921627,
    "type": "category",
    "meaning": "-2% odds of late"
   },
   {
-   "feature": "day_name: Fri (vs Mon)",
-   "odds_ratio": 1.0018468905616031,
+   "feature": "airline_code: WN (vs AA)",
+   "odds_ratio": 0.9898851341332693,
    "type": "category",
-   "meaning": "+0% odds of late"
+   "meaning": "-1% odds of late"
+  },
+  {
+   "feature": "dest_group: BOS (vs Other)",
+   "odds_ratio": 0.9899812271422618,
+   "type": "category",
+   "meaning": "-1% odds of late"
+  },
+  {
+   "feature": "airline_code: F9 (vs AA)",
+   "odds_ratio": 0.9950963124374274,
+   "type": "category",
+   "meaning": "-0% odds of late"
+  },
+  {
+   "feature": "day_name: Fri (vs Mon)",
+   "odds_ratio": 0.9992239397034921,
+   "type": "category",
+   "meaning": "-0% odds of late"
   },
   {
    "feature": "per +10 points in airport's 7-day late %",
-   "odds_ratio": 1.010953173072948,
+   "odds_ratio": 1.010877124082918,
    "type": "number",
    "meaning": "+1% odds of late"
   },
   {
    "feature": "day_name: Sun (vs Mon)",
-   "odds_ratio": 1.020205369895561,
+   "odds_ratio": 1.018712625201743,
    "type": "category",
    "meaning": "+2% odds of late"
   },
   {
    "feature": "per 10 more arrivals at destination in that hour",
-   "odds_ratio": 1.0303309260348266,
+   "odds_ratio": 1.0487500337321998,
    "type": "number",
-   "meaning": "+3% odds of late"
+   "meaning": "+5% odds of late"
   },
   {
    "feature": "origin: DEN (vs ATL)",
-   "odds_ratio": 1.0408862333174707,
+   "odds_ratio": 1.0602425440373282,
    "type": "category",
-   "meaning": "+4% odds of late"
-  },
-  {
-   "feature": "origin: ORD (vs ATL)",
-   "odds_ratio": 1.0698074210979431,
-   "type": "category",
-   "meaning": "+7% odds of late"
+   "meaning": "+6% odds of late"
   },
   {
    "feature": "per 10 more departures in that hour",
-   "odds_ratio": 1.0755267359591711,
+   "odds_ratio": 1.0774874156752539,
    "type": "number",
    "meaning": "+8% odds of late"
   },
   {
    "feature": "per 500 miles",
-   "odds_ratio": 1.0942134161373653,
+   "odds_ratio": 1.092914989488926,
    "type": "number",
    "meaning": "+9% odds of late"
   },
   {
-   "feature": "origin: DFW (vs ATL)",
-   "odds_ratio": 1.0986915805295194,
+   "feature": "origin: ORD (vs ATL)",
+   "odds_ratio": 1.0971896684786837,
    "type": "category",
    "meaning": "+10% odds of late"
   },
   {
    "feature": "per +10 points in airline's 7-day late %",
-   "odds_ratio": 1.1149957870687766,
+   "odds_ratio": 1.1171636296932912,
    "type": "number",
-   "meaning": "+11% odds of late"
+   "meaning": "+12% odds of late"
   },
   {
-   "feature": "origin: CLT (vs ATL)",
-   "odds_ratio": 1.192169755962509,
+   "feature": "dest_group: DFW (vs Other)",
+   "odds_ratio": 1.1405877413374943,
+   "type": "category",
+   "meaning": "+14% odds of late"
+  },
+  {
+   "feature": "origin: DFW (vs ATL)",
+   "odds_ratio": 1.1676217292327162,
+   "type": "category",
+   "meaning": "+17% odds of late"
+  },
+  {
+   "feature": "day_name: Tue (vs Mon)",
+   "odds_ratio": 1.1943443457746576,
    "type": "category",
    "meaning": "+19% odds of late"
   },
   {
-   "feature": "day_name: Tue (vs Mon)",
-   "odds_ratio": 1.197377219108415,
+   "feature": "dest_group: MCO (vs Other)",
+   "odds_ratio": 1.2188392981873906,
    "type": "category",
-   "meaning": "+20% odds of late"
+   "meaning": "+22% odds of late"
+  },
+  {
+   "feature": "turnaround_band: over 3 hours (vs 61-90 min)",
+   "odds_ratio": 1.2325500993407945,
+   "type": "category",
+   "meaning": "+23% odds of late"
   },
   {
    "feature": "is_holiday = 1 (vs 0)",
-   "odds_ratio": 1.2392131601228475,
+   "odds_ratio": 1.2376195964890024,
    "type": "yes/no",
    "meaning": "+24% odds of late"
   },
   {
-   "feature": "turnaround_band: over 3 hours (vs 61-90 min)",
-   "odds_ratio": 1.2429977965309125,
+   "feature": "origin: CLT (vs ATL)",
+   "odds_ratio": 1.2498802654403016,
    "type": "category",
-   "meaning": "+24% odds of late"
-  },
-  {
-   "feature": "origin: PHX (vs ATL)",
-   "odds_ratio": 1.2585955645547922,
-   "type": "category",
-   "meaning": "+26% odds of late"
+   "meaning": "+25% odds of late"
   },
   {
    "feature": "is_freezing = 1 (vs 0)",
-   "odds_ratio": 1.265645968267502,
+   "odds_ratio": 1.2708446304863172,
    "type": "yes/no",
    "meaning": "+27% odds of late"
   },
   {
-   "feature": "origin: LAX (vs ATL)",
-   "odds_ratio": 1.2964721295180925,
+   "feature": "origin: PHX (vs ATL)",
+   "odds_ratio": 1.3035156524502887,
    "type": "category",
    "meaning": "+30% odds of late"
   },
   {
-   "feature": "origin: LAS (vs ATL)",
-   "odds_ratio": 1.301845521471387,
+   "feature": "origin: LAX (vs ATL)",
+   "odds_ratio": 1.3157078930747554,
    "type": "category",
-   "meaning": "+30% odds of late"
+   "meaning": "+32% odds of late"
+  },
+  {
+   "feature": "turnaround_band: 46-60 min (vs 61-90 min)",
+   "odds_ratio": 1.3241458074584518,
+   "type": "category",
+   "meaning": "+32% odds of late"
   },
   {
    "feature": "per 10 min the incoming plane is late",
-   "odds_ratio": 1.3274962553050151,
+   "odds_ratio": 1.3278384209867804,
    "type": "number",
    "meaning": "+33% odds of late"
   },
   {
-   "feature": "turnaround_band: 46-60 min (vs 61-90 min)",
-   "odds_ratio": 1.3306604487370255,
+   "feature": "origin: LAS (vs ATL)",
+   "odds_ratio": 1.3443852273657824,
    "type": "category",
-   "meaning": "+33% odds of late"
+   "meaning": "+34% odds of late"
   },
   {
    "feature": "per 10 knots more wind",
-   "odds_ratio": 1.4449088871198967,
+   "odds_ratio": 1.4446575251351372,
    "type": "number",
    "meaning": "+44% odds of late"
   },
   {
+   "feature": "dest_group: MIA (vs Other)",
+   "odds_ratio": 1.4838186373505,
+   "type": "category",
+   "meaning": "+48% odds of late"
+  },
+  {
    "feature": "per 0.1 inch rain/snow in the hour",
-   "odds_ratio": 1.4887430226708205,
+   "odds_ratio": 1.494280922252392,
    "type": "number",
    "meaning": "+49% odds of late"
   },
   {
    "feature": "time_of_day: Late (21-23) (vs Morning (6-11))",
-   "odds_ratio": 1.5994930792768296,
+   "odds_ratio": 1.6284284974544552,
    "type": "category",
-   "meaning": "+60% odds of late"
+   "meaning": "+63% odds of late"
   },
   {
    "feature": "turnaround_band: first flight (vs 61-90 min)",
-   "odds_ratio": 1.6550607408337512,
+   "odds_ratio": 1.6484319299677281,
    "type": "category",
-   "meaning": "+66% odds of late"
+   "meaning": "+65% odds of late"
   },
   {
    "feature": "origin: MCO (vs ATL)",
-   "odds_ratio": 1.664514462335654,
+   "odds_ratio": 1.7003324376379843,
    "type": "category",
-   "meaning": "+66% odds of late"
-  },
-  {
-   "feature": "airline_code: HA (vs AA)",
-   "odds_ratio": 1.723963228011876,
-   "type": "category",
-   "meaning": "+72% odds of late"
+   "meaning": "+70% odds of late"
   },
   {
    "feature": "time_of_day: Afternoon (12-16) (vs Morning (6-11))",
-   "odds_ratio": 1.7637306278580123,
+   "odds_ratio": 1.7525464929124637,
    "type": "category",
-   "meaning": "+76% odds of late"
+   "meaning": "+75% odds of late"
+  },
+  {
+   "feature": "airline_code: HA (vs AA)",
+   "odds_ratio": 1.880656440104889,
+   "type": "category",
+   "meaning": "+88% odds of late"
   },
   {
    "feature": "time_of_day: Evening (17-20) (vs Morning (6-11))",
-   "odds_ratio": 1.937735389240267,
+   "odds_ratio": 1.9410802176782267,
    "type": "category",
    "meaning": "+94% odds of late"
   },
   {
    "feature": "turnaround_band: up to 45 min (vs 61-90 min)",
-   "odds_ratio": 2.2918825786825483,
+   "odds_ratio": 2.2931273006047377,
    "type": "category",
    "meaning": "+129% odds of late"
   },
   {
    "feature": "turnaround_band: plane due after departure (vs 61-90 min)",
-   "odds_ratio": 83.29969089071434,
+   "odds_ratio": 83.26626334774174,
    "type": "category",
-   "meaning": "+8230% odds of late"
+   "meaning": "+8227% odds of late"
   }
  ],
  "confusion": {
-  "tn": 23492,
-  "fp": 2931,
-  "fn": 3932,
-  "tp": 4874
+  "tn": 23466,
+  "fp": 2957,
+  "fn": 3920,
+  "tp": 4886
  },
  "reference": {
   "airline_code": "AA",
   "origin": "ATL",
+  "dest_group": "Other",
   "time_of_day": "Morning (6-11)",
   "day_name": "Mon",
   "turnaround_band": "61-90 min"
@@ -396,52 +457,52 @@
  "calibration": [
   {
    "bin": "0-10%",
-   "actual late share": 0.07740585774058577,
-   "flights": 478
+   "actual late share": 0.07661290322580645,
+   "flights": 496
   },
   {
    "bin": "10-20%",
-   "actual late share": 0.069,
-   "flights": 4000
+   "actual late share": 0.06894865525672372,
+   "flights": 4090
   },
   {
    "bin": "20-30%",
-   "actual late share": 0.09619147975312359,
-   "flights": 6643
+   "actual late share": 0.09592760180995476,
+   "flights": 6630
   },
   {
    "bin": "30-40%",
-   "actual late share": 0.13442887931034483,
-   "flights": 7424
+   "actual late share": 0.13367889783112807,
+   "flights": 7331
   },
   {
    "bin": "40-50%",
-   "actual late share": 0.19178558997563522,
-   "flights": 5746
+   "actual late share": 0.19253126651400387,
+   "flights": 5677
   },
   {
    "bin": "50-60%",
-   "actual late share": 0.2890127388535032,
-   "flights": 3768
+   "actual late share": 0.28790685366499075,
+   "flights": 3779
   },
   {
    "bin": "60-70%",
-   "actual late share": 0.41617770326906955,
-   "flights": 2386
+   "actual late share": 0.41569282136894825,
+   "flights": 2396
   },
   {
    "bin": "70-80%",
-   "actual late share": 0.6173913043478261,
-   "flights": 1610
+   "actual late share": 0.6116098144823459,
+   "flights": 1671
   },
   {
    "bin": "80-90%",
-   "actual late share": 0.7942754919499105,
-   "flights": 1118
+   "actual late share": 0.7941976427923844,
+   "flights": 1103
   },
   {
    "bin": "90-100%",
-   "actual late share": 0.8706225680933852,
+   "actual late share": 0.8730544747081712,
    "flights": 2056
   }
  ]

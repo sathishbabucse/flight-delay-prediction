@@ -12,10 +12,10 @@ and model comparison, a Word walkthrough, and a **Streamlit app** that predicts 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
 |---|---:|---:|---:|---:|---:|
 | Always "on time" (baseline) | 75.0% | 0.0% | 0.0% | 0.0% | 0.500 |
-| **Logistic regression** (cut-off 0.58) | **80.5%** | **62.4%** | **55.3%** | **58.7%** | **0.795** |
-| Logistic regression, booking-time version (no incoming-plane delay) | 68.2% | 40.8% | 60.8% | 48.8% | 0.711 |
+| **Logistic regression** (cut-off 0.58) | **80.5%** | **62.3%** | **55.5%** | **58.7%** | **0.795** |
+| Logistic regression, booking-time version (no incoming-plane delay) | 68.3% | 41.0% | 61.1% | 49.0% | 0.713 |
 | Decision tree (depth 8) | 80.8% | 62.7% | 57.3% | 59.9% | 0.796 |
-| Gradient boosting | 80.9% | 60.4% | 68.2% | 64.1% | 0.846 |
+| Gradient boosting | 80.9% | 60.5% | 68.5% | 64.2% | 0.848 |
 
 What raises the odds of a late arrival (odds ratios, holding everything else equal):
 * each extra 10 minutes the incoming plane is late: **x1.33**
@@ -57,6 +57,14 @@ src/                      scripts that rebuild the data, notebooks, model and HT
 web/flight_delay_app.html stand-alone HTML version of the app (open in a browser)
 ```
 
+## The app
+
+Pick a flight between **December 2026 and January 2027**: airline, departure airport, destination (the 10 busiest
+destinations, or "another airport"), date, departure time, how late the incoming plane is, turnaround time, the recent
+late rates and the weather. The app shows the risk score, a verdict and the factors that moved the score.
+The model learned from January 2024; December and January are winter months like the training data, but airline
+schedules and performance may have changed since. Holidays in the window: 25 Dec 2026, 1 Jan 2027, 18 Jan 2027 (MLK Day).
+
 ## Run the app locally
 
 ```bash
@@ -84,7 +92,7 @@ weather CSV in a `raw/` folder and run `python src/build_dataset.py raw work`.
 
 ## How the model works (short version)
 
-1. **Features**, all known before departure: airline, departure airport, part of the day, day of week, holiday,
+1. **Features**, all known before departure: airline, departure airport, destination (10 busiest + "Other"), part of the day, day of week, holiday,
    how late the same aircraft's previous flight arrived, planned turnaround (in bands), the airport's and airline's
    late rate over the previous 7 days, busyness, distance, and weather (temperature, wind, visibility, precipitation, freezing).
 2. **Preparation:** 80/20 stratified train/test split; blanks filled and extreme values capped using training data only;
@@ -94,7 +102,8 @@ weather CSV in a `raw/` folder and run `python src/build_dataset.py raw work`.
 
 ## Limitations
 
-* One month (January 2024), a winter month with several storms.
+* One month (January 2024), a winter month with several storms. The app applies it to Dec 2026 to Jan 2027.
+* Destination is limited to the 10 busiest destinations; all others share one "Other" group.
 * Weather at the departure airport only.
 * The incoming-plane delay is only known shortly before departure, so this is a "at the gate" model. The booking-time
   version without it reaches ROC-AUC 0.71.

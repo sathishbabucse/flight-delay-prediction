@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flight delay predictor</title>
-<meta name="claude:search" content="A flight delay risk calculator for US flights from the 10 busiest airports. You set the airline, airport, date, departure time, how late the incoming plane is and other details, and a boarding-pass style card shows the chance the flight arrives 15 or more minutes late. It runs a logistic regression model trained on official 2024 on-time data and lists what pushed the score up or down.">
+<meta name="claude:search" content="A flight delay risk calculator for US flights from the 10 busiest airports. You set the airline, departure and destination airports, a date in December 2026 or January 2027, departure time, how late the incoming plane is and other details, and a boarding-pass style card shows the chance the flight arrives 15 or more minutes late. It runs a logistic regression model trained on official January 2024 on-time data and lists what pushed the score up or down.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <body>
 <header>
   <h1>Will this flight arrive on time?</h1>
-  <p>Set up a flight and the model gives its risk of arriving 15+ minutes late. It is a logistic regression trained on official US flight records (2024, flights from the 10 busiest airports).</p>
+  <p>Set up a flight between December 2026 and January 2027 and the model gives its risk of arriving 15+ minutes late. It is a logistic regression trained on official US flight records from January 2024 (flights from the 10 busiest airports), a winter month like these; schedules and airline performance may have changed since.</p>
 </header>
 <main>
   <section class="panel" aria-label="Flight details">
@@ -84,7 +84,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
     <div class="grid">
       <div><label for="airline">Airline</label><select id="airline"></select></div>
       <div><label for="origin">From (airport)</label><select id="origin"></select></div>
-      <div><label for="date">Date</label><input id="date" type="date" min="2024-01-01" max="2024-12-31"></div>
+      <div><label for="dest">To (airport)</label><select id="dest"></select></div>
+      <div><label for="date">Date</label><input id="date" type="date" min="2026-12-01" max="2027-01-31"></div>
       <div><label for="time">Scheduled departure</label><input id="time" type="time"></div>
     </div>
     <h2 style="margin-top:22px">The plane coming in</h2>
@@ -111,8 +112,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <div class="passwrap">
     <article class="pass" aria-live="polite">
       <div class="ptop"><span id="pAir"></span><span class="small">Boarding pass · risk check</span></div>
-      <div class="route"><div><div class="code" id="pFrom"></div><div class="small">Departure</div></div><div class="plane"></div><div style="text-align:right"><div class="code" id="pTime"></div><div class="small">Scheduled departure</div></div></div>
-      <div class="facts"><div><span class="small">Date</span><b id="pDate"></b></div><div><span class="small">Part of day</span><b id="pTod"></b></div><div><span class="small">Incoming plane</span><b id="pInb"></b></div><div><span class="small">Turnaround</span><b id="pTurn"></b></div></div>
+      <div class="route"><div><div class="code" id="pFrom"></div><div class="small">Departure</div></div><div class="plane"></div><div style="text-align:right"><div class="code" id="pTo"></div><div class="small">Destination</div></div></div>
+      <div class="facts"><div><span class="small">Date</span><b id="pDate"></b></div><div><span class="small">Departs</span><b id="pTime"></b></div><div><span class="small">Incoming plane</span><b id="pInb"></b></div><div><span class="small">Turnaround</span><b id="pTurn"></b></div></div>
       <div class="risk">
         <div class="big" id="pScore"></div>
         <div><div class="stamp" id="pStamp"></div><div class="small" id="pCal" style="margin-top:10px"></div></div>
@@ -128,39 +129,40 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 {
 const M = __MODEL__;
 const $ = id => document.getElementById(id);
-const HOL = ["2024-01-01","2024-01-15","2024-02-19","2024-05-27","2024-06-19","2024-07-04","2024-09-02","2024-10-14","2024-11-11","2024-11-28","2024-12-25"];
+const HOL = ["2026-12-25","2027-01-01","2027-01-18"]; // Christmas, New Year, MLK Day
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const cat = n => M.categorical.find(c => c.name === n);
 const num = n => M.numeric.find(c => c.name === n);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LABEL = {inbound_arr_delay_min:"Incoming plane delay",origin_late_rate_prev7d:"Airport's recent week",airline_late_rate_prev7d:"Airline's recent week",origin_deps_same_hour:"Airport busyness",dest_arrs_same_hour:"Destination busyness",distance_miles:"Distance",temp_f:"Temperature",wind_knots:"Wind",visibility_miles:"Visibility",precip_inches:"Rain / snow",is_holiday:"Holiday",is_freezing:"Freezing",airline_code:"Airline",origin:"Airport",time_of_day:"Time of day",day_name:"Day of week",turnaround_band:"Turnaround"};
+const LABEL = {inbound_arr_delay_min:"Incoming plane delay",origin_late_rate_prev7d:"Airport's recent week",airline_late_rate_prev7d:"Airline's recent week",origin_deps_same_hour:"Airport busyness",dest_arrs_same_hour:"Destination busyness",distance_miles:"Distance",temp_f:"Temperature",wind_knots:"Wind",visibility_miles:"Visibility",precip_inches:"Rain / snow",is_holiday:"Holiday",is_freezing:"Freezing",airline_code:"Airline",origin:"Airport",time_of_day:"Time of day",dest_group:"Destination",day_name:"Day of week",turnaround_band:"Turnaround"};
 
 $("airline").innerHTML = Object.keys(cat("airline_code").levels).sort((a,b)=>(M.airline_names[a]||a).localeCompare(M.airline_names[b]||b)).map(a => `<option value="${esc(a)}">${esc(M.airline_names[a]||a)} (${esc(a)})</option>`).join("");
 $("origin").innerHTML = Object.keys(cat("origin").levels).sort().map(a => `<option>${esc(a)}</option>`).join("");
+$("dest").innerHTML = [...M.top_destinations].sort().map(a => `<option>${esc(a)}</option>`).join("") + `<option value="Other">Another airport</option>`;
 if (M.has_weather) $("wx").innerHTML = `<h2 style="margin-top:22px">Weather at departure</h2><div class="grid">
   <div class="full"><label for="temp">Temperature <span class="val" id="tempV"></span></label><input id="temp" type="range" min="-10" max="105" step="1"></div>
   <div class="full"><label for="wind">Wind <span class="val" id="windV"></span></label><input id="wind" type="range" min="0" max="40" step="1"></div>
   <div class="full"><label for="vis">Visibility <span class="val" id="visV"></span></label><input id="vis" type="range" min="0" max="10" step="0.25"></div>
   <div class="full"><label for="rain">Rain / snow in the last hour <span class="val" id="rainV"></span></label><input id="rain" type="range" min="0" max="0.5" step="0.01"></div></div>`;
 
-const BASE = {airline:"WN",origin:"ATL",date:"2024-03-14",time:"10:30",first:false,inb:0,turn:60,orate:Math.round(M.defaults.origin_late_rate_prev7d*100),arate:Math.round(M.defaults.airline_late_rate_prev7d*100),deps:Math.round(M.defaults.origin_deps_same_hour),arrs:Math.round(M.defaults.dest_arrs_same_hour),dist:Math.round(M.defaults.distance_miles/50)*50,temp:50,wind:8,vis:10,rain:0};
-const PRESETS = {calm:{time:"06:45",first:true,inb:0,orate:15,arate:17,airline:"DL",origin:"LAX",date:"2024-03-13",temp:62,wind:5,vis:10,rain:0},
-  knock:{time:"15:20",first:false,inb:75,turn:40,date:"2024-03-15"},
-  storm:{time:"18:40",first:false,inb:25,turn:45,orate:45,arate:38,origin:"ORD",airline:"AA",date:"2024-01-15",temp:5,wind:22,vis:1.5,rain:0.05},
+const BASE = {airline:"WN",origin:"ATL",dest:"Other",date:"2026-12-17",time:"10:30",first:false,inb:0,turn:60,orate:Math.round(M.defaults.origin_late_rate_prev7d*100),arate:Math.round(M.defaults.airline_late_rate_prev7d*100),deps:Math.round(M.defaults.origin_deps_same_hour),arrs:Math.round(M.defaults.dest_arrs_same_hour),dist:Math.round(M.defaults.distance_miles/50)*50,temp:50,wind:8,vis:10,rain:0};
+const PRESETS = {calm:{time:"06:45",first:true,inb:0,orate:15,arate:17,airline:"DL",origin:"LAX",dest:"DEN",date:"2026-12-16",temp:62,wind:5,vis:10,rain:0},
+  knock:{time:"15:20",first:false,inb:75,turn:40,date:"2026-12-18"},
+  storm:{time:"18:40",first:false,inb:25,turn:45,orate:45,arate:38,origin:"ORD",dest:"MIA",airline:"AA",date:"2027-01-18",temp:5,wind:22,vis:1.5,rain:0.05},
   reset:{}};
-const IDS = ["airline","origin","date","time","first","inb","turn","orate","arate","deps","arrs","dist","temp","wind","vis","rain"];
+const IDS = ["airline","origin","dest","date","time","first","inb","turn","orate","arate","deps","arrs","dist","temp","wind","vis","rain"];
 function set(p){ const s = {...BASE, ...p}; for (const k of IDS){ const el=$(k); if(!el) continue; if(el.type==="checkbox") el.checked=!!s[k]; else el.value=s[k]; } run(); }
 
 function inputs(){
   const [y,m,d] = $("date").value.split("-").map(Number);
-  const dt = new Date(y||2024,(m||1)-1,d||1);
+  const dt = new Date(y||2026,(m||12)-1,d||1);
   const [hh] = ($("time").value||"10:30").split(":").map(Number);
   const tod = hh<=5?"Night (0-5)":hh<=11?"Morning (6-11)":hh<=16?"Afternoon (12-16)":hh<=20?"Evening (17-20)":"Late (21-23)";
   const first = $("first").checked, turn = +$("turn").value;
   const band = first?"first flight":turn<=45?"up to 45 min":turn<=60?"46-60 min":turn<=90?"61-90 min":turn<=180?"91-180 min":"over 3 hours";
   const x = {inbound_arr_delay_min:first?0:+$("inb").value, origin_late_rate_prev7d:$("orate").value/100, airline_late_rate_prev7d:$("arate").value/100,
     origin_deps_same_hour:+$("deps").value, dest_arrs_same_hour:+$("arrs").value, distance_miles:+$("dist").value,
-    is_holiday:HOL.includes($("date").value)?1:0, airline_code:$("airline").value, origin:$("origin").value, time_of_day:tod,
+    is_holiday:HOL.includes($("date").value)?1:0, airline_code:$("airline").value, origin:$("origin").value, dest_group:$("dest").value, time_of_day:tod,
     day_name:DAYS[dt.getDay()], turnaround_band:band};
   if (M.has_weather){ x.temp_f=+$("temp").value; x.wind_knots=+$("wind").value; x.visibility_miles=+$("vis").value; x.precip_inches=+$("rain").value; x.is_freezing=x.temp_f<=32?1:0; }
   return {x, dt, hh, first};
@@ -189,8 +191,8 @@ function run(){
   const pct = Math.round(p*100);
   $("pAir").textContent = M.airline_names[x.airline_code] || x.airline_code;
   $("pFrom").textContent = x.origin;
-  $("pDate").textContent = `${x.day_name} ${dt.getDate()} ${dt.toLocaleString("en",{month:"short"})}`;
-  $("pTime").textContent = $("time").value || "--:--"; $("pTod").textContent = x.time_of_day.split(" (")[0];
+  $("pDate").textContent = `${x.day_name} ${dt.getDate()} ${dt.toLocaleString("en",{month:"short"})} ${String(dt.getFullYear()).slice(2)}`;
+  $("pTime").textContent = $("time").value || "--:--"; $("pTo").textContent = x.dest_group === "Other" ? "Other" : x.dest_group;
   $("pInb").textContent = first ? "first flight" : $("inbV").textContent;
   $("pTurn").textContent = first ? "n/a" : `${$("turn").value} min`;
   $("pScore").textContent = pct;

@@ -111,6 +111,7 @@ const children = [
 
   H1("5. Step 4: preparing the data for the model"),
   bullet([B("Choosing columns. "), "We dropped IDs, the answer itself (arrival delay), and columns that repeat another column, such as scheduled duration (same as distance) or is_weekend (same as Saturday/Sunday). Keeping exact copies makes the coefficients meaningless (multicollinearity)."]),
+  bullet([B("Destination in 11 groups. "), "Flights go to 272 different airports, many with only a few flights. We keep the 10 busiest destinations (" + (JSON.parse(fs.readFileSync(path.join(path.dirname(RES), "model_for_app.json"), "utf8")).top_destinations || []).join(", ") + ") and group every other airport as \u201COther\u201D. Fewer, better-filled categories give steadier odds ratios. It made little difference to accuracy (the model already knew distance and destination busyness), but it lets the app ask where the flight is going."]),
   bullet([B("Bands for up-and-down effects. "), "Logistic regression draws a straight-line effect for each number. Departure hour and turnaround time go up and then down, so we used categories instead: part of the day, and turnaround bands (including “first flight” for planes with no earlier trip)."]),
   bullet([B("Train/test split. "), `80% of flights (${n0(R.n_train)}) to learn from, 20% (${n0(R.n_test)}) kept aside for testing, with the same 25% late share in both.`]),
   bullet([B("Filling blanks and capping extremes. "), "Blank 7-day rates on 1 January were filled with the training average; an incoming-plane delay was capped at 300 minutes so a 30-hour delay counts the same as “very late”. Fill values come from the training set only, so no information leaks from the test set."]),
@@ -174,7 +175,8 @@ const children = [
   bullet("The random 80/20 split mixes days. A stricter test trains on earlier weeks and tests on later ones, as you would in real use."),
 
   H1("10. The app"),
-  P("flight_delay_app.html is a small web page that runs the trained model in the browser. You set the airline, airport, date, departure time, how late the incoming plane is, the turnaround and the recent late rates, and a boarding-pass style card shows the risk score, a risk level and the factors that moved the score most. It uses exactly the same formula as the notebook; the notebook checks that both give the same probability."),
+  P("The app (Streamlit version in the GitHub repository, plus a stand-alone web page) runs the trained model. You set the airline, departure and destination airports, a date between December 2026 and January 2027, departure time, how late the incoming plane is, the turnaround and the recent late rates, and a boarding-pass style card shows the risk score, a risk level and the factors that moved the score most. It uses exactly the same formula as the notebook; the notebook checks that both give the same probability."),
+  P("The model learned from January 2024. December and January are winter months like the training data, so the patterns should carry over reasonably, but airline schedules, staffing and performance may have changed since 2024. Holidays in this window are Christmas (25 Dec 2026), New Year (1 Jan 2027) and Martin Luther King Jr. Day (18 Jan 2027)."),
 
   H1("11. Files and how to re-run"),
   table(["File", "What it is"], [

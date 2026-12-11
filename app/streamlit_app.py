@@ -18,16 +18,16 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 M = json.loads((ROOT / "model" / "model_for_app.json").read_text())
 
-HOLIDAYS_2024 = {dt.date(2024, 1, 1), dt.date(2024, 1, 15), dt.date(2024, 2, 19), dt.date(2024, 5, 27),
-                 dt.date(2024, 6, 19), dt.date(2024, 7, 4), dt.date(2024, 9, 2), dt.date(2024, 10, 14),
-                 dt.date(2024, 11, 11), dt.date(2024, 11, 28), dt.date(2024, 12, 25)}
+# The model was trained on January 2024 flights; the app predicts for the coming winter season.
+DATE_MIN, DATE_MAX = dt.date(2026, 12, 1), dt.date(2027, 1, 31)
+HOLIDAYS = {dt.date(2026, 12, 25), dt.date(2027, 1, 1), dt.date(2027, 1, 18)}  # Christmas, New Year, MLK Day
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 LABEL = {"inbound_arr_delay_min": "Incoming plane delay", "origin_late_rate_prev7d": "Airport's recent week",
          "airline_late_rate_prev7d": "Airline's recent week", "origin_deps_same_hour": "Airport busyness",
          "dest_arrs_same_hour": "Destination busyness", "distance_miles": "Distance", "temp_f": "Temperature",
          "wind_knots": "Wind", "visibility_miles": "Visibility", "precip_inches": "Rain / snow",
          "is_holiday": "Holiday", "is_freezing": "Freezing", "airline_code": "Airline", "origin": "Airport",
-         "time_of_day": "Time of day", "day_name": "Day of week", "turnaround_band": "Turnaround"}
+         "time_of_day": "Time of day", "dest_group": "Destination", "day_name": "Day of week", "turnaround_band": "Turnaround"}
 CATS = {c["name"]: c for c in M["categorical"]}
 
 
@@ -78,7 +78,9 @@ def predict(x):
 st.set_page_config(page_title="Flight delay predictor", page_icon="✈️", layout="wide")
 st.title("Will this flight arrive on time?")
 st.caption("Logistic regression trained on official US flight records (BTS, January 2024, flights from the 10 busiest "
-           "US airports" + (", with hourly weather" if M["has_weather"] else "") + "). For learning only.")
+           "US airports" + (", with hourly weather" if M["has_weather"] else "") + "). Pick a date from December 2026 "
+           "to January 2027: winter months like the training data, though airline schedules and performance may have "
+           "changed since 2024. For learning only.")
 
 left, right = st.columns([1, 1.1], gap="large")
 with left:
@@ -87,10 +89,17 @@ with left:
     airlines = sorted(CATS["airline_code"]["levels"], key=lambda a: M["airline_names"].get(a, a))
     airline = c1.selectbox("Airline", airlines, index=airlines.index("WN") if "WN" in airlines else 0,
                            format_func=lambda a: f"{M['airline_names'].get(a, a)} ({a})")
+    today = dt.date.today()
+    date = c2.date_input("Date", min(max(today, DATE_MIN), DATE_MAX), min_value=DATE_MIN, max_value=DATE_MAX)
     origins = sorted(CATS["origin"]["levels"])
-    origin = c2.selectbox("From (airport)", origins)
-    date = c1.date_input("Date", dt.date(2024, 1, 18), min_value=dt.date(2024, 1, 1), max_value=dt.date(2024, 12, 31))
-    dep = c2.time_input("Scheduled departure", dt.time(10, 30), step=300)
+    origin = c1.selectbox("From (airport)", origins)
+    dests = sorted(M["top_destinations"]) + ["Other"]
+    dest = c2.selectbox("To (airport)", dests, index=len(dests) - 1,
+                        format_func=lambda d: "Another airport" if d == "Other" else d,
+                        help="The model knows the 10 busiest destinations; every other airport counts as 'Another airport'.")
+    if dest == origin:
+        st.warning("Departure and destination are the same airport. Pick a different destination.")
+    dep = c1.time_input("Scheduled departure", dt.time(10, 30), step=300)
 
     st.subheader("The plane coming in")
     first = st.checkbox("First flight of the day for this plane")
@@ -120,7 +129,7 @@ x = {
     "inbound_arr_delay_min": 0 if first else inbound,
     "origin_late_rate_prev7d": orate / 100, "airline_late_rate_prev7d": arate / 100,
     "origin_deps_same_hour": deps, "dest_arrs_same_hour": arrs, "distance_miles": dist,
-    "is_holiday": int(date in HOLIDAYS_2024), "airline_code": airline, "origin": origin,
+    "is_holiday": int(date in HOLIDAYS), "airline_code": airline, "origin": origin, "dest_group": dest,
     "time_of_day": time_of_day(dep.hour), "day_name": DAYS[date.weekday()],
     "turnaround_band": turnaround_band(first, turn),
 }
@@ -139,7 +148,8 @@ else:
 band = next((b for b in M["calibration"] if b["lo"] <= p <= b["hi"]), None)
 
 with right:
-    st.subheader(f"{M['airline_names'].get(airline, airline)} from {origin}, {x['day_name']} {date:%d %b} at {dep:%H:%M}")
+    to = "another airport" if dest == "Other" else dest
+    st.subheader(f"{M['airline_names'].get(airline, airline)}, {origin} to {to}, {x['day_name']} {date:%d %b %Y} at {dep:%H:%M}")
     k1, k2 = st.columns(2)
     k1.metric("Risk score (0-100)", f"{p * 100:.0f}")
     k2.markdown(f"<div style='font-size:1.9rem;font-weight:700;color:{colour};padding-top:1.4rem'>{verdict}</div>",

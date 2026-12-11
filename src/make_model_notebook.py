@@ -87,13 +87,16 @@ code("""
 NUMERIC = ["inbound_arr_delay_min", "origin_late_rate_prev7d", "airline_late_rate_prev7d",
            "origin_deps_same_hour", "dest_arrs_same_hour", "distance_miles"]
 BINARY = ["is_holiday"]
-CATEGORY = ["airline_code", "origin", "time_of_day", "day_name", "turnaround_band"]
+CATEGORY = ["airline_code", "origin", "dest_group", "time_of_day", "day_name", "turnaround_band"]
 WEATHER = ["temp_f", "wind_knots", "visibility_miles", "precip_inches"] if HAS_WEATHER else []
 NUMERIC += WEATHER
 """)
 
 md("""
 ### 4b. New helper columns
+* **dest_group**: the destination airport. There are 272 of them, many with only a few flights, so we keep the
+  10 busiest destinations and group the rest as "Other". Fewer, better-filled
+  categories give steadier odds ratios.
 * **turnaround_band**: Step 3 showed turnaround time has an up-then-down effect, so we turn it into bands (categories)
   instead of using the raw number. Flights with no earlier flight that day get their own band, "first flight".
   A small group (about 3,000 flights) is odd: the plane's previous flight was *scheduled* to land after this flight
@@ -102,8 +105,11 @@ md("""
 * **is_freezing** (only with weather): 1 if it is at or below 32°F, when de-icing and snow slow everything down.
 """)
 code("""
+TOP_DEST = df["dest"].value_counts().head(10).index.tolist()  # by flight count only (no target information)
+
 def add_helpers(d):
     d = d.copy()
+    d["dest_group"] = d["dest"].where(d["dest"].isin(TOP_DEST), "Other")
     t = d["inbound_sched_turn_min"]
     d["turnaround_band"] = np.select(
         [d["has_inbound_flight"] == 0, t.isna(), t <= 45, t <= 60, t <= 90, t <= 180],
@@ -116,6 +122,7 @@ def add_helpers(d):
 df = add_helpers(df)
 if HAS_WEATHER:
     BINARY.append("is_freezing")
+print("Top 10 destinations:", ", ".join(TOP_DEST))
 df["turnaround_band"].value_counts()
 """)
 
@@ -423,6 +430,7 @@ export = {
     "defaults": {c: float(X_train[c].median()) for c in NUMERIC},
     "typical_by_origin": X_train.assign(origin=X_train["origin"]).groupby("origin")[
         ["origin_late_rate_prev7d", "origin_deps_same_hour"]].median().round(3).to_dict("index"),
+    "top_destinations": TOP_DEST,
     "typical_by_airline": X_train.groupby("airline_code")["airline_late_rate_prev7d"].median().round(3).to_dict(),
 }
 # sanity check: our hand-made formula must give the same probability as scikit-learn
