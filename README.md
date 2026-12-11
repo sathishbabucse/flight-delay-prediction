@@ -7,6 +7,11 @@ and model comparison, a Word walkthrough, and a **Streamlit app** that predicts 
 
 ![Odds ratios](charts/21_odds_ratios.png)
 
+**Documentation:** a step-by-step guide with every chart and the code behind each step is in [`docs/`](docs/README.md):
+[data](docs/01_data.md) · [features and weather](docs/02_features.md) · [exploration](docs/03_exploration.md) ·
+[preparation](docs/04_preparation.md) · [model](docs/05_model.md) · [evaluation](docs/06_evaluation.md) ·
+[comparison](docs/07_comparison.md) · [app](docs/08_app.md) · [code guide](docs/09_code.md)
+
 ## Results (test set: 35,229 flights the model never saw)
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
@@ -52,7 +57,7 @@ app/streamlit_app.py      Streamlit app (uses model/model_for_app.json, no sciki
 model/                    model_for_app.json (scaler, coefficients, categories), results.json (metrics)
 notebooks/                01_explore_data.ipynb (Step 3), 02_model.ipynb (Steps 4 to 7)
 charts/                   all charts as PNG
-docs/                     Word walkthrough explaining every step
+docs/                     step-by-step documentation (Markdown) and the Word walkthrough
 src/                      scripts that rebuild the data, notebooks, model and HTML app
 web/flight_delay_app.html stand-alone HTML version of the app (open in a browser)
 ```
